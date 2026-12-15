@@ -91,17 +91,18 @@ npm run dev            # API on :3001, app on http://localhost:5173
 
 ## Deploying
 
-The server serves both the API and the built React app from one origin.
+Self-host on any Linux server with Docker. Caddy provides automatic HTTPS:
 
 ```bash
-docker build -t messmate .
-docker run -p 3001:3001 -v messmate-data:/data -e GOOGLE_CLIENT_ID=... messmate
+cp deploy/env.example .env   # set DOMAIN and GOOGLE_CLIENT_ID
+docker compose up -d --build
 ```
 
-Without Docker: `npm ci && npm run build && NODE_ENV=production GOOGLE_CLIENT_ID=... npm start`.
+**Step-by-step guide (server, domain, Google Client ID, backups, updates): [docs/DEPLOY.md](docs/DEPLOY.md).**
 
-Put it behind HTTPS (cookies are `Secure` in production). If behind a reverse proxy, set
-`TRUST_PROXY=1` so rate limiting sees real client IPs. Back up the SQLite file in `DATABASE_PATH`.
+The server serves both the API and the built React app from one origin. Without Docker:
+`npm ci && npm run build && NODE_ENV=production GOOGLE_CLIENT_ID=... npm start` behind an HTTPS reverse
+proxy, with `TRUST_PROXY=1`.
 
 ## Security
 

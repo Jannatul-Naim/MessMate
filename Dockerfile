@@ -1,16 +1,20 @@
+# Base image can be swapped for a mirror, e.g.
+#   docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-bookworm-slim .
+ARG NODE_IMAGE=node:22-bookworm-slim
+
 # ---- build ----
-FROM node:22-bookworm-slim AS build
+FROM ${NODE_IMAGE} AS build
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 COPY server/package.json server/
 COPY client/package.json client/
-RUN npm ci
+# --ignore-scripts: dependencies may not run install scripts (better-sqlite3 ships prebuilt binaries)
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ---- run ----
-FROM node:22-bookworm-slim
+FROM ${NODE_IMAGE}
 ENV NODE_ENV=production PORT=3001 DATABASE_PATH=/data/messmate.db
 WORKDIR /app
 COPY --from=build /app/package.json ./

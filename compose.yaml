@@ -1,0 +1,49 @@
+# Self-hosting: MessMate + Caddy (automatic HTTPS from Let's Encrypt).
+# Setup: copy deploy/env.example to .env, fill it in, then run:
+#   docker compose up -d --build
+# Full guide: docs/DEPLOY.md
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+    image: messmate:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+      DATABASE_PATH: /data/messmate.db
+      TRUST_PROXY: '1' # Caddy sits in front; lets rate limiting see real client IPs
+    volumes:
+      - messmate-data:/data
+    expose:
+      - '3001'
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+volumes:
+  messmate-data:
+  caddy-data:
+  caddy-config:
