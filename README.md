@@ -4,6 +4,13 @@ A light, mobile-first web app for bachelor flats (messes): track daily meals, ba
 deposits, rotate the monthly meal manager, see who lives in your building, and find or post To-Let
 seats, rooms and flats.
 
+<p>
+  <img src="docs/screenshots/phone-home.png" alt="Home screen on a phone" width="260" />
+  <img src="docs/screenshots/phone-meals.png" alt="Meals screen on a phone" width="260" />
+</p>
+
+![Home screen on desktop](docs/screenshots/desktop-home.png)
+
 ## Features
 
 - **Google sign-in** — verified on the server; sessions are httpOnly cookies.
