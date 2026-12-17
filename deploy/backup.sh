@@ -10,5 +10,6 @@ docker compose exec -T app node -e \
   "require('better-sqlite3')('/data/messmate.db').backup('/data/$name').then(() => console.log('ok'))" >/dev/null
 docker compose cp "app:/data/$name" "backups/$name"
 docker compose exec -T app rm -f "/data/$name"
-ls -1t backups/messmate-*.db | tail -n +15 | xargs -r rm -f
+# Names contain the timestamp, so sorting by name sorts by age.
+find backups -maxdepth 1 -name 'messmate-*.db' | sort -r | tail -n +15 | xargs -r rm -f
 echo "Backup saved: backups/$name"

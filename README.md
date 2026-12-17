@@ -98,7 +98,10 @@ cp deploy/env.example .env   # set DOMAIN and GOOGLE_CLIENT_ID
 docker compose up -d --build
 ```
 
-**Step-by-step guide (server, domain, Google Client ID, backups, updates): [docs/DEPLOY.md](docs/DEPLOY.md).**
+**Step-by-step guide (free Oracle Cloud server, domain, Google Client ID, backups): [docs/DEPLOY.md](docs/DEPLOY.md).**
+
+Once set up, every merge into `main` is tested by GitHub Actions and then published to your server
+automatically ([step 7](docs/DEPLOY.md#7-automatic-updates-from-github)).
 
 The server serves both the API and the built React app from one origin. Without Docker:
 `npm ci && npm run build && NODE_ENV=production GOOGLE_CLIENT_ID=... npm start` behind an HTTPS reverse

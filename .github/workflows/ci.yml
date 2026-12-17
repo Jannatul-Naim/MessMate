@@ -48,7 +48,35 @@ jobs:
       - name: Smoke test
         run: |
           docker run -d --name mm -p 3001:3001 -e GOOGLE_CLIENT_ID=ci.apps.googleusercontent.com messmate:ci
-          for i in $(seq 1 30); do curl -fs localhost:3001/api/health && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -fs localhost:3001/api/health && break; sleep 1; done
           curl -fs localhost:3001/api/health
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3001/)" = 200
           docker logs mm
+
+  deploy:
+    # Publishes to your server after every change to main, once all checks pass.
+    # Does nothing until the DEPLOY_HOST variable is set (see docs/DEPLOY.md, "Automatic publishing").
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    needs: [check, e2e, docker]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.DEPLOY_HOST }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER || 'ubuntu' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server only lets this key run deploy/update.sh, whatever is sent here.
+          ssh -T -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 "$DEPLOY_USER@$DEPLOY_HOST"
