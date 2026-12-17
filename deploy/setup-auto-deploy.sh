@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 app_dir="$(pwd)"
 
-[ -f .env ] || { echo "Create .env first (docs/DEPLOY.md, step 5)." >&2; exit 1; }
+[ -f .env ] || { echo "Create .env first (docs/DEPLOY.md, step 6)." >&2; exit 1; }
 domain="$(sed -n 's/^DOMAIN=//p' .env | tr -d "\"' ")"
 [ -n "$domain" ] || { echo "Set DOMAIN in .env first." >&2; exit 1; }
 host_key="${HOST_KEY_FILE:-/etc/ssh/ssh_host_ed25519_key.pub}"

@@ -16,7 +16,11 @@ fi
 git fetch --quiet origin main
 git checkout --quiet main
 # --ff-only refuses to continue if files were edited on the server, instead of overwriting them.
-git merge --quiet --ff-only origin/main
+if ! git merge --quiet --ff-only origin/main 2>/dev/null; then
+  echo "Update stopped: this server's copy has changes that are not on GitHub." >&2
+  echo "The site keeps running the current version. See 'git status' and 'git log origin/main..main'." >&2
+  exit 1
+fi
 
 docker compose up -d --build --remove-orphans
 docker image prune -f >/dev/null
